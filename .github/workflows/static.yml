@@ -1,0 +1,3720 @@
+# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["main"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Single deploy job since we're just deploying
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Employee Achievement Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e5f74, #1d3c45);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 18px 25px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1d3c45;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background-color: #f8f9fa;
+        }
+
+        .nav-tab.active {
+            background-color: #f0f7fa;
+            border-bottom: 3px solid #1e5f74;
+            color: #1e5f74;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .controls-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            color: #1d3c45;
+            font-size: 0.95rem;
+        }
+
+        select, button, input {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background-color: #f8f9fa;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select {
+            min-width: 150px;
+        }
+
+        button {
+            background-color: #1e5f74;
+            color: white;
+            border: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background-color: #1d3c45;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        button.reset-btn {
+            background-color: #9dabaf;
+        }
+
+        button.reset-btn:hover {
+            background-color: #7f8c8d;
+        }
+
+        button.add-btn {
+            background-color: #28a745;
+        }
+
+        button.add-btn:hover {
+            background-color: #218838;
+        }
+
+        button.delete-btn {
+            background-color: #dc3545;
+        }
+
+        button.delete-btn:hover {
+            background-color: #c82333;
+        }
+
+        button.save-btn {
+            background-color: #17a2b8;
+        }
+
+        button.save-btn:hover {
+            background-color: #138496;
+        }
+
+        button.export-btn {
+            background-color: #6c757d;
+        }
+
+        button.export-btn:hover {
+            background-color: #5a6268;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #1e5f74;
+        }
+
+        .summary-card h3 {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1d3c45;
+            margin-bottom: 5px;
+        }
+
+        .summary-subtext {
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+        .summary-card.best {
+            border-left-color: #28a745;
+        }
+
+        .summary-card.lowest {
+            border-left-color: #dc3545;
+        }
+
+        .summary-card.vap {
+            border-left-color: #8b5a9f;
+        }
+
+        .summary-card.cpu {
+            border-left-color: #ff9800;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1100px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            color: #1d3c45;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .performance-table-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            color: #1d3c45;
+            font-size: 1.5rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            color: #1d3c45;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .rank-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 80px;
+            display: inline-block;
+        }
+
+        .rank-1 {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+        }
+
+        .rank-2 {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .rank-3 {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .labour-progress {
+            background-color: #1e5f74;
+        }
+
+        .parts-progress {
+            background-color: #8b5a9f;
+        }
+
+        .vap-progress {
+            background-color: #8b5a9f;
+        }
+
+        .cpu-progress {
+            background-color: #ff9800;
+        }
+
+        .target-input {
+            width: 90px;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .name-input {
+            width: 150px;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .drilldown-btn {
+            background: none;
+            border: none;
+            color: #1e5f74;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+
+        .drilldown-btn:hover {
+            text-decoration: underline;
+        }
+
+        .employee-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 {
+            color: #1d3c45;
+            font-size: 1.5rem;
+        }
+
+        .pkr-symbol {
+            font-size: 0.85em;
+            margin-right: 2px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .edit-modal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #1d3c45;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .add-employee-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 2px dashed #1e5f74;
+        }
+
+        .add-employee-section h3 {
+            color: #1d3c45;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            font-weight: 600;
+            display: none;
+        }
+
+        .data-management {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .data-management h3 {
+            color: #1d3c45;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #17a2b8;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-label:hover {
+            background-color: #138496;
+        }
+
+        .target-adjust-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .target-adjust-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .target-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .target-label {
+            font-weight: 600;
+            color: #1d3c45;
+        }
+
+        .target-value {
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .edit-target-btn {
+            background: none;
+            border: none;
+            color: #1e5f74;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .advisor-details-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .advisor-detail-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .advisor-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .advisor-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1d3c45;
+        }
+
+        .advisor-rank {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .advisor-metric {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .metric-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1d3c45;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .metric-achievement {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .category-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #1d3c45;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .category-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1d3c45;
+        }
+
+        .category-total {
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .advisor-breakdown {
+            margin-top: 15px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-name {
+            font-weight: 600;
+            color: #1d3c45;
+        }
+
+        .breakdown-value {
+            font-weight: 600;
+        }
+
+        .breakdown-percent {
+            color: #28a745;
+            font-size: 0.9rem;
+        }
+
+        .unit-display {
+            font-weight: 700;
+            color: #1e5f74;
+        }
+
+        .revenue-display {
+            font-weight: 700;
+            color: #8b5a9f;
+        }
+
+        .vap-unit {
+            font-weight: 700;
+            color: #8b5a9f;
+        }
+
+        .cpu-unit {
+            font-weight: 700;
+            color: #ff9800;
+        }
+
+        .advisor-performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .performance-metric {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #1d3c45;
+            font-size: 0.9rem;
+        }
+
+        .metric-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .icon-labour {
+            background-color: #1e5f74;
+        }
+
+        .icon-parts {
+            background-color: #8b5a9f;
+        }
+
+        .icon-vap {
+            background-color: #8b5a9f;
+        }
+
+        .icon-cpu {
+            background-color: #ff9800;
+        }
+
+        .metric-numbers {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .metric-actual {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1d3c45;
+        }
+
+        .metric-target {
+            font-size: 0.9rem;
+            color: #95a5a6;
+        }
+
+        .metric-achievement {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .employee-management {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .employee-management h3 {
+            color: #1d3c45;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .employee-list {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .employee-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .employee-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Calendar/Date Picker Styles */
+        .date-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-input {
+            width: 120px;
+            text-align: center;
+        }
+
+        .date-range-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-range-input {
+            width: 140px;
+            text-align: center;
+        }
+
+        .calendar-icon {
+            cursor: pointer;
+            color: #1e5f74;
+            font-size: 1.2rem;
+        }
+
+        .date-presets {
+            display: flex;
+            gap: 5px;
+        }
+
+        .preset-btn {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            background-color: #f0f7fa;
+        }
+
+        .preset-btn:hover {
+            background-color: #1e5f74;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Comprehensive Employee Achievement Dashboard</h1>
+            <p>Individual Advisor Performance Tracking - Labour, Parts, VAP & CPU Metrics</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="advisor-details">
+                <i class="fas fa-user-tie"></i> Advisor Details
+            </div>
+            <div class="nav-tab" data-tab="labour-parts">
+                <i class="fas fa-chart-bar"></i> Labour & Parts
+            </div>
+            <div class="nav-tab" data-tab="vap">
+                <i class="fas fa-chart-line"></i> Value-Added Products (VAP)
+            </div>
+            <div class="nav-tab" data-tab="cpu">
+                <i class="fas fa-cogs"></i> Customer Paid Units (CPU)
+            </div>
+        </div>
+
+        <!-- Employee Management Section (Available in ALL tabs) -->
+        <div class="employee-management" id="employeeManagementSection">
+            <h3><i class="fas fa-users-cog"></i> Employee Management</h3>
+            <div class="quick-actions">
+                <button id="addEmployeeBtn" class="add-btn">
+                    <i class="fas fa-user-plus"></i> Add New Employee
+                </button>
+                <button id="saveDataBtn" class="save-btn">
+                    <i class="fas fa-save"></i> Save All Data
+                </button>
+                <button id="resetEmployeeData" class="reset-btn">
+                    <i class="fas fa-redo"></i> Reset Employee Data
+                </button>
+            </div>
+            
+            <div class="employee-list" id="employeeList">
+                <!-- Employee list will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Advisor Details Tab -->
+        <div id="advisor-details-tab" class="tab-content active">
+            <div class="controls-panel">
+                <div class="control-group date-picker-container">
+                    <span class="control-label">Date Range:</span>
+                    <div class="date-range-picker">
+                        <input type="month" id="detailsDateFrom" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                        <span>to</span>
+                        <input type="month" id="detailsDateTo" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                    </div>
+                    <div class="date-presets">
+                        <button class="preset-btn" onclick="setDatePreset('currentMonth')">Current Month</button>
+                        <button class="preset-btn" onclick="setDatePreset('lastMonth')">Last Month</button>
+                        <button class="preset-btn" onclick="setDatePreset('quarter')">This Quarter</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Advisor:</span>
+                    <select id="detailsAdvisorSelect">
+                        <option value="all">All Advisors</option>
+                    </select>
+                </div>
+                
+                <button id="applyDetailsFilters" class="apply-btn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                
+                <button id="resetDetailsFilters" class="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <!-- Individual Advisor Performance Cards -->
+            <div class="advisor-details-container" id="advisorDetailsContainer">
+                <!-- Advisor cards will be dynamically generated -->
+            </div>
+
+            <!-- Category-wise Breakdown -->
+            <div class="category-section">
+                <h2 class="section-title"><i class="fas fa-chart-pie"></i> Category-wise Performance Breakdown</h2>
+                
+                <div class="category-grid">
+                    <!-- Labour Category -->
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-name">Labour Achievement (PKR)</span>
+                            <span class="category-total" id="labourCategoryTotal">PKR 3,467,500</span>
+                        </div>
+                        <div class="advisor-breakdown" id="labourBreakdown">
+                            <!-- Breakdown will be dynamically generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- Parts Category -->
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-name">Parts Achievement (PKR)</span>
+                            <span class="category-total" id="partsCategoryTotal">PKR 2,487,500</span>
+                        </div>
+                        <div class="advisor-breakdown" id="partsBreakdown">
+                            <!-- Breakdown will be dynamically generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- VAP Category -->
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-name">VAP Sales (Units)</span>
+                            <span class="category-total" id="vapCategoryTotal">850 units</span>
+                        </div>
+                        <div class="advisor-breakdown" id="vapBreakdown">
+                            <!-- Breakdown will be dynamically generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- CPU Category -->
+                    <div class="category-card">
+                        <div class="category-header">
+                            <span class="category-name">CPU Services (Units)</span>
+                            <span class="category-total" id="cpuCategoryTotal">1,425 units</span>
+                        </div>
+                        <div class="advisor-breakdown" id="cpuBreakdown">
+                            <!-- Breakdown will be dynamically generated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Labour & Parts Tab -->
+        <div id="labour-parts-tab" class="tab-content">
+            <div class="controls-panel">
+                <div class="control-group date-picker-container">
+                    <span class="control-label">Date Range:</span>
+                    <div class="date-range-picker">
+                        <input type="month" id="labourDateFrom" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                        <span>to</span>
+                        <input type="month" id="labourDateTo" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                    </div>
+                    <div class="date-presets">
+                        <button class="preset-btn" onclick="setDatePreset('currentMonth', 'labour')">Current Month</button>
+                        <button class="preset-btn" onclick="setDatePreset('lastMonth', 'labour')">Last Month</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Advisor:</span>
+                    <select id="employeeSelect">
+                        <option value="all">All Advisors</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">View:</span>
+                    <select id="viewSelect">
+                        <option value="both">Labour & Parts</option>
+                        <option value="labour">Labour Only</option>
+                        <option value="parts">Parts Only</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Rank:</span>
+                    <select id="rankSelect">
+                        <option value="all">All Ranks</option>
+                        <option value="1">1st Rank (Top)</option>
+                        <option value="2">2nd Rank (Medium)</option>
+                        <option value="3">3rd Rank (Low)</option>
+                    </select>
+                </div>
+                
+                <button id="applyFilters" class="apply-btn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                
+                <button id="resetFilters" class="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <!-- Labour & Parts Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>Total Labour Achievement</h3>
+                    <div class="summary-value"><span class="pkr-symbol">PKR</span> <span id="totalLabour">3,467,500</span></div>
+                    <div class="summary-subtext">vs Target: PKR <span id="totalLabourTarget">3,300,000</span></div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Total Parts Achievement</h3>
+                    <div class="summary-value"><span class="pkr-symbol">PKR</span> <span id="totalParts">2,487,500</span></div>
+                    <div class="summary-subtext">vs Target: PKR <span id="totalPartsTarget">2,350,000</span></div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Average Achievement %</h3>
+                    <div class="summary-value" id="avgAchievement">94.2%</div>
+                    <div class="summary-subtext">Across all advisors</div>
+                </div>
+                
+                <div class="summary-card best">
+                    <h3>Best Performer</h3>
+                    <div class="summary-value" id="bestPerformer">Fatima Khan</div>
+                    <div class="summary-subtext">Achievement: <span id="bestPerformerValue">112%</span></div>
+                </div>
+                
+                <div class="summary-card lowest">
+                    <h3>Lowest Performer</h3>
+                    <div class="summary-value" id="lowestPerformer">Hassan Raza</div>
+                    <div class="summary-subtext">Achievement: <span id="lowestPerformerValue">78%</span></div>
+                </div>
+            </div>
+
+            <!-- Labour & Parts Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-bar"></i> Labour Achievement vs Target (PKR)</h2>
+                    <div class="chart-container">
+                        <canvas id="labourChart"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #1e5f74;"></div>
+                            <span>Labour Achievement</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #28a745;"></div>
+                            <span>Labour Target</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-pie"></i> Parts Achievement vs Target (PKR)</h2>
+                    <div class="chart-container">
+                        <canvas id="partsChart"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #8b5a9f;"></div>
+                            <span>Parts Achievement</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #dc3545;"></div>
+                            <span>Parts Target</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Labour & Parts Performance Table -->
+            <div class="performance-table-container">
+                <div class="table-header">
+                    <h2><i class="fas fa-users"></i> Advisor Performance Details - Labour & Parts (PKR)</h2>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color rank-1" style="width: 15px; height: 15px;"></div>
+                            <span>1st Rank</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color rank-2" style="width: 15px; height: 15px;"></div>
+                            <span>2nd Rank</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color rank-3" style="width: 15px; height: 15px;"></div>
+                            <span>3rd Rank</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="performanceTable">
+                        <thead>
+                            <tr>
+                                <th>Advisor</th>
+                                <th>Labour Target (PKR)</th>
+                                <th>Labour Actual (PKR)</th>
+                                <th>Labour %</th>
+                                <th>Parts Target (PKR)</th>
+                                <th>Parts Actual (PKR)</th>
+                                <th>Parts %</th>
+                                <th>Total %</th>
+                                <th>Rank</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VAP Tab -->
+        <div id="vap-tab" class="tab-content">
+            <div class="controls-panel">
+                <div class="control-group date-picker-container">
+                    <span class="control-label">Date Range:</span>
+                    <div class="date-range-picker">
+                        <input type="month" id="vapDateFrom" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                        <span>to</span>
+                        <input type="month" id="vapDateTo" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                    </div>
+                    <div class="date-presets">
+                        <button class="preset-btn" onclick="setDatePreset('currentMonth', 'vap')">Current Month</button>
+                        <button class="preset-btn" onclick="setDatePreset('lastMonth', 'vap')">Last Month</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Advisor:</span>
+                    <select id="vapAdvisorSelect">
+                        <option value="all">All Advisors</option>
+                    </select>
+                </div>
+                
+                <button id="applyVapFilters" class="apply-btn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                
+                <button id="resetVapFilters" class="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <!-- VAP Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card vap">
+                    <h3>Total VAP Units</h3>
+                    <div class="summary-value" id="totalVapUnits">850</div>
+                    <div class="summary-subtext">vs Target: <span id="vapTargetDisplay">800</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Extended Warranty</h3>
+                    <div class="summary-value" id="extWarrantyUnits">240</div>
+                    <div class="summary-subtext">Target: <span id="extWarrantyTargetDisplay">200</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Paint Protection</h3>
+                    <div class="summary-value" id="paintProtectionUnits">190</div>
+                    <div class="summary-subtext">Target: <span id="paintProtectionTargetDisplay">180</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>PPM (Prepaid Periodic Maintenance)</h3>
+                    <div class="summary-value" id="accessoriesUnits">220</div>
+                    <div class="summary-subtext">Target: <span id="accessoriesTargetDisplay">200</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Insurance</h3>
+                    <div class="summary-value" id="insuranceUnits">200</div>
+                    <div class="summary-subtext">Target: <span id="insuranceTargetDisplay">220</span> units</div>
+                </div>
+            </div>
+
+            <!-- VAP Target Adjustment -->
+            <div class="target-adjust-section">
+                <h3><i class="fas fa-sliders-h"></i> VAP Target Adjustment (Units)</h3>
+                <div class="target-adjust-grid">
+                    <div class="target-item">
+                        <span class="target-label">Extended Warranty:</span>
+                        <span class="target-value" id="extWarrantyTarget">200 units</span>
+                        <button class="edit-target-btn" onclick="editVapTarget('extWarranty')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">Paint Protection:</span>
+                        <span class="target-value" id="paintProtectionTarget">180 units</span>
+                        <button class="edit-target-btn" onclick="editVapTarget('paintProtection')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">PPM (Prepaid Periodic Maintenance):</span>
+                        <span class="target-value" id="accessoriesTarget">200 units</span>
+                        <button class="edit-target-btn" onclick="editVapTarget('accessories')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">Insurance:</span>
+                        <span class="target-value" id="insuranceTarget">220 units</span>
+                        <button class="edit-target-btn" onclick="editVapTarget('insurance')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VAP Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-bar"></i> VAP Units vs Target</h2>
+                    <div class="chart-container">
+                        <canvas id="vapChart"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #8b5a9f;"></div>
+                            <span>VAP Actual Units</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #28a745;"></div>
+                            <span>VAP Target Units</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-pie"></i> VAP Category Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="vapPieChart"></canvas>
+                    </div>
+                    <div class="legend" id="vapPieLegend">
+                        <!-- Legend will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VAP Performance Table -->
+            <div class="performance-table-container">
+                <div class="table-header">
+                    <h2><i class="fas fa-list-alt"></i> VAP Performance by Advisor (Units)</h2>
+                </div>
+                
+                <div class="table-container">
+                    <table id="vapTable">
+                        <thead>
+                            <tr>
+                                <th>Advisor</th>
+                                <th>Ext. Warranty</th>
+                                <th>Paint Prot.</th>
+                                <th>PPM</th>
+                                <th>Insurance</th>
+                                <th>Total Units</th>
+                                <th>Achievement %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vapTableBody">
+                            <!-- VAP data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CPU Tab -->
+        <div id="cpu-tab" class="tab-content">
+            <div class="controls-panel">
+                <div class="control-group date-picker-container">
+                    <span class="control-label">Date Range:</span>
+                    <div class="date-range-picker">
+                        <input type="month" id="cpuDateFrom" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                        <span>to</span>
+                        <input type="month" id="cpuDateTo" class="date-range-input" value="2024-03" min="2024-01" max="2026-12">
+                    </div>
+                    <div class="date-presets">
+                        <button class="preset-btn" onclick="setDatePreset('currentMonth', 'cpu')">Current Month</button>
+                        <button class="preset-btn" onclick="setDatePreset('lastMonth', 'cpu')">Last Month</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <span class="control-label">Advisor:</span>
+                    <select id="cpuAdvisorSelect">
+                        <option value="all">All Advisors</option>
+                    </select>
+                </div>
+                
+                <button id="applyCpuFilters" class="apply-btn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                
+                <button id="resetCpuFilters" class="reset-btn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <!-- CPU Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card cpu">
+                    <h3>Total CPU Units</h3>
+                    <div class="summary-value" id="totalCpuUnits">1,425</div>
+                    <div class="summary-subtext">vs Target: <span id="cpuTargetDisplay">1,300</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>General Repair (GR)</h3>
+                    <div class="summary-value" id="grUnits">650</div>
+                    <div class="summary-subtext">Target: <span id="grTargetDisplay">600</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Periodic Maintenance (PM)</h3>
+                    <div class="summary-value" id="pmUnits">520</div>
+                    <div class="summary-subtext">Target: <span id="pmTargetDisplay">500</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>First Free Service (FFS)</h3>
+                    <div class="summary-value" id="ffsUnits">180</div>
+                    <div class="summary-subtext">Target: <span id="ffsTargetDisplay">150</span> units</div>
+                </div>
+                
+                <div class="summary-card">
+                    <h3>Other Services</h3>
+                    <div class="summary-value" id="otherUnits">75</div>
+                    <div class="summary-subtext">Target: <span id="otherTargetDisplay">50</span> units</div>
+                </div>
+            </div>
+
+            <!-- CPU Target Adjustment -->
+            <div class="target-adjust-section">
+                <h3><i class="fas fa-sliders-h"></i> CPU Target Adjustment (Units)</h3>
+                <div class="target-adjust-grid">
+                    <div class="target-item">
+                        <span class="target-label">General Repair (GR):</span>
+                        <span class="target-value" id="grTarget">600 units</span>
+                        <button class="edit-target-btn" onclick="editCpuTarget('gr')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">Periodic Maintenance (PM):</span>
+                        <span class="target-value" id="pmTarget">500 units</span>
+                        <button class="edit-target-btn" onclick="editCpuTarget('pm')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">First Free Service (FFS):</span>
+                        <span class="target-value" id="ffsTarget">150 units</span>
+                        <button class="edit-target-btn" onclick="editCpuTarget('ffs')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="target-item">
+                        <span class="target-label">Other Services:</span>
+                        <span class="target-value" id="otherTarget">50 units</span>
+                        <button class="edit-target-btn" onclick="editCpuTarget('other')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPU Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-bar"></i> CPU Units vs Target</h2>
+                    <div class="chart-container">
+                        <canvas id="cpuChart"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ff9800;"></div>
+                            <span>Actual CPU Units</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #28a745;"></div>
+                            <span>CPU Target Units</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h2 class="chart-title"><i class="fas fa-chart-pie"></i> CPU Category Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="cpuPieChart"></canvas>
+                    </div>
+                    <div class="legend" id="cpuPieLegend">
+                        <!-- Legend will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPU Performance Table -->
+            <div class="performance-table-container">
+                <div class="table-header">
+                    <h2><i class="fas fa-cogs"></i> CPU Performance by Advisor (Units)</h2>
+                </div>
+                
+                <div class="table-container">
+                    <table id="cpuTable">
+                        <thead>
+                            <tr>
+                                <th>Advisor</th>
+                                <th>GR Units</th>
+                                <th>PM Units</th>
+                                <th>FFS Units</th>
+                                <th>Other Units</th>
+                                <th>Total Units</th>
+                                <th>Achievement %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cpuTableBody">
+                            <!-- CPU data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Employee Section (Hidden by default, shown when needed) -->
+        <div class="add-employee-section" id="addEmployeeSection" style="display: none;">
+            <h3><i class="fas fa-user-plus"></i> Add New Employee/Advisor</h3>
+            <div class="edit-modal-form">
+                <div class="form-group">
+                    <label for="newEmployeeName">Employee Name:</label>
+                    <input type="text" id="newEmployeeName" placeholder="Enter employee name">
+                </div>
+                <div class="form-group">
+                    <label for="newLabourTarget">Labour Target (PKR):</label>
+                    <input type="number" id="newLabourTarget" placeholder="e.g., 700000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="newLabourActual">Labour Actual (PKR):</label>
+                    <input type="number" id="newLabourActual" placeholder="e.g., 685000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="newPartsTarget">Parts Target (PKR):</label>
+                    <input type="number" id="newPartsTarget" placeholder="e.g., 500000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="newPartsActual">Parts Actual (PKR):</label>
+                    <input type="number" id="newPartsActual" placeholder="e.g., 535000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="newVapTargetMultiplier">VAP Target Multiplier:</label>
+                    <input type="number" id="newVapTargetMultiplier" placeholder="1.0" min="0.1" max="2.0" step="0.1" value="1.0">
+                    <small style="color: #666;">Multiplier for average VAP targets (0.5 = 50%, 1.5 = 150%)</small>
+                </div>
+                <div class="form-group">
+                    <label for="newCpuTargetMultiplier">CPU Target Multiplier:</label>
+                    <input type="number" id="newCpuTargetMultiplier" placeholder="1.0" min="0.1" max="2.0" step="0.1" value="1.0">
+                    <small style="color: #666;">Multiplier for average CPU targets</small>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="saveNewEmployee" class="add-btn">
+                    <i class="fas fa-save"></i> Save Employee
+                </button>
+                <button id="cancelAddEmployee" class="reset-btn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="data-management">
+            <h3><i class="fas fa-database"></i> Data Management</h3>
+            <div class="action-buttons">
+                <button id="exportDataBtn" class="export-btn">
+                    <i class="fas fa-file-export"></i> Export All Data as JSON
+                </button>
+                
+                <label for="importFile" class="file-label">
+                    <i class="fas fa-file-import"></i> Import JSON File
+                    <input type="file" id="importFile" class="file-input" accept=".json">
+                </label>
+                
+                <button id="loadDefaultBtn" class="reset-btn">
+                    <i class="fas fa-undo"></i> Load Default Data
+                </button>
+                
+                <button id="clearDataBtn" class="delete-btn">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+            </div>
+            <div class="summary-subtext" style="margin-top: 15px;">
+                <i class="fas fa-info-circle"></i> Auto-save is enabled. Data is saved to your browser's local storage.
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Comprehensive Employee Achievement Dashboard • Individual Advisor Performance Tracking • Data saved locally • © 2024</p>
+        </div>
+    </div>
+
+    <!-- Save Status Notification -->
+    <div class="save-status" id="saveStatus">
+        Data saved successfully!
+    </div>
+
+    <!-- Employee Edit Modal -->
+    <div class="employee-modal" id="employeeEditModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeEditModal">&times;</span>
+            <div class="modal-header">
+                <h3 id="modalEditTitle">Edit Employee Details</h3>
+            </div>
+            <div id="editModalContent">
+                <!-- Edit form will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // STORAGE KEY
+        const STORAGE_KEY = 'advisorPerformanceData_v5';
+        
+        // DEFAULT DATA STRUCTURE
+        const DEFAULT_DATA = {
+            march2024: {
+                advisors: [
+                    {
+                        id: "adv1",
+                        name: "Ali Ahmed",
+                        labour: { target: 700000, actual: 685000 },
+                        parts: { target: 500000, actual: 535000 },
+                        vap: {
+                            categories: {
+                                extWarranty: { target: 40, actual: 48 },
+                                paintProtection: { target: 35, actual: 38 },
+                                accessories: { target: 40, actual: 44 },
+                                insurance: { target: 45, actual: 42 }
+                            }
+                        },
+                        cpu: {
+                            categories: {
+                                gr: { target: 120, actual: 130 },
+                                pm: { target: 100, actual: 104 },
+                                ffs: { target: 30, actual: 36 },
+                                other: { target: 10, actual: 15 }
+                            }
+                        },
+                        rank: 2
+                    },
+                    {
+                        id: "adv2",
+                        name: "Fatima Khan",
+                        labour: { target: 650000, actual: 728000 },
+                        parts: { target: 450000, actual: 502000 },
+                        vap: {
+                            categories: {
+                                extWarranty: { target: 40, actual: 52 },
+                                paintProtection: { target: 35, actual: 40 },
+                                accessories: { target: 40, actual: 46 },
+                                insurance: { target: 45, actual: 48 }
+                            }
+                        },
+                        cpu: {
+                            categories: {
+                                gr: { target: 120, actual: 140 },
+                                pm: { target: 100, actual: 110 },
+                                ffs: { target: 30, actual: 42 },
+                                other: { target: 10, actual: 18 }
+                            }
+                        },
+                        rank: 1
+                    },
+                    {
+                        id: "adv3",
+                        name: "Hassan Raza",
+                        labour: { target: 750000, actual: 585000 },
+                        parts: { target: 550000, actual: 429000 },
+                        vap: {
+                            categories: {
+                                extWarranty: { target: 40, actual: 35 },
+                                paintProtection: { target: 35, actual: 32 },
+                                accessories: { target: 40, actual: 38 },
+                                insurance: { target: 45, actual: 40 }
+                            }
+                        },
+                        cpu: {
+                            categories: {
+                                gr: { target: 120, actual: 110 },
+                                pm: { target: 100, actual: 95 },
+                                ffs: { target: 30, actual: 28 },
+                                other: { target: 10, actual: 12 }
+                            }
+                        },
+                        rank: 3
+                    },
+                    {
+                        id: "adv4",
+                        name: "Sana Malik",
+                        labour: { target: 600000, actual: 627000 },
+                        parts: { target: 400000, actual: 434000 },
+                        vap: {
+                            categories: {
+                                extWarranty: { target: 40, actual: 45 },
+                                paintProtection: { target: 35, actual: 37 },
+                                accessories: { target: 40, actual: 43 },
+                                insurance: { target: 45, actual: 44 }
+                            }
+                        },
+                        cpu: {
+                            categories: {
+                                gr: { target: 120, actual: 125 },
+                                pm: { target: 100, actual: 102 },
+                                ffs: { target: 30, actual: 35 },
+                                other: { target: 10, actual: 13 }
+                            }
+                        },
+                        rank: 2
+                    },
+                    {
+                        id: "adv5",
+                        name: "Umer Farooq",
+                        labour: { target: 680000, actual: 644000 },
+                        parts: { target: 480000, actual: 496000 },
+                        vap: {
+                            categories: {
+                                extWarranty: { target: 40, actual: 46 },
+                                paintProtection: { target: 35, actual: 36 },
+                                accessories: { target: 40, actual: 41 },
+                                insurance: { target: 45, actual: 46 }
+                            }
+                        },
+                        cpu: {
+                            categories: {
+                                gr: { target: 120, actual: 135 },
+                                pm: { target: 100, actual: 105 },
+                                ffs: { target: 30, actual: 33 },
+                                other: { target: 10, actual: 17 }
+                            }
+                        },
+                        rank: 1
+                    }
+                ],
+                vapTargets: {
+                    extWarranty: 200,
+                    paintProtection: 180,
+                    accessories: 200,
+                    insurance: 220
+                },
+                cpuTargets: {
+                    gr: 600,
+                    pm: 500,
+                    ffs: 150,
+                    other: 50
+                }
+            }
+        };
+
+        // Application state
+        let appData = loadData();
+        let labourChartInstance = null;
+        let partsChartInstance = null;
+        let vapChartInstance = null;
+        let vapPieChartInstance = null;
+        let cpuChartInstance = null;
+        let cpuPieChartInstance = null;
+        let autoSaveTimeout = null;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            setupEventListeners();
+            initializeTabs();
+        });
+
+        function initializeDashboard() {
+            populateAdvisorDropdowns();
+            updateEmployeeList();
+            updateAdvisorDetails();
+            updateLabourPartsDisplay();
+            updateVAPDisplay();
+            updateCPUDisplay();
+            createCharts();
+        }
+
+        function setupEventListeners() {
+            // Tab navigation
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+
+            // Employee Management (Available in ALL tabs)
+            document.getElementById('addEmployeeBtn').addEventListener('click', toggleAddEmployeeSection);
+            document.getElementById('saveDataBtn').addEventListener('click', saveData);
+            document.getElementById('resetEmployeeData').addEventListener('click', resetEmployeeData);
+            
+            // Add Employee Section
+            document.getElementById('saveNewEmployee').addEventListener('click', function(e) {
+                e.preventDefault(); // Prevent form submission/page reload
+                e.stopPropagation(); // Stop event bubbling
+                saveNewAdvisor();
+            });
+            document.getElementById('cancelAddEmployee').addEventListener('click', toggleAddEmployeeSection);
+            
+            // Advisor Details tab
+            document.getElementById('applyDetailsFilters').addEventListener('click', applyDetailsFilters);
+            document.getElementById('resetDetailsFilters').addEventListener('click', resetDetailsFilters);
+            
+            // Labour & Parts tab
+            document.getElementById('applyFilters').addEventListener('click', applyFilters);
+            document.getElementById('resetFilters').addEventListener('click', resetFilters);
+            
+            // VAP tab
+            document.getElementById('applyVapFilters').addEventListener('click', applyVapFilters);
+            document.getElementById('resetVapFilters').addEventListener('click', resetVapFilters);
+            
+            // CPU tab
+            document.getElementById('applyCpuFilters').addEventListener('click', applyCpuFilters);
+            document.getElementById('resetCpuFilters').addEventListener('click', resetCpuFilters);
+            
+            // Data management
+            document.getElementById('exportDataBtn').addEventListener('click', exportData);
+            document.getElementById('loadDefaultBtn').addEventListener('click', loadDefaultData);
+            document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+            document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+            
+            // File import
+            document.getElementById('importFile').addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    importData(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('employeeEditModal').addEventListener('click', function(e) {
+                if (e.target === this) closeEditModal();
+            });
+            
+            // Auto-save on page unload
+            window.addEventListener('beforeunload', saveData);
+            
+            // Date picker event listeners
+            setupDatePickerListeners();
+        }
+
+        function setupDatePickerListeners() {
+            // Add event listeners to all date inputs
+            const dateInputs = document.querySelectorAll('input[type="month"]');
+            dateInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    const value = this.value;
+                    const [year, month] = value.split('-');
+                    
+                    // Validate year range
+                    const yearNum = parseInt(year);
+                    if (yearNum < 2024 || yearNum > 2026) {
+                        this.value = '2024-03'; // Default to March 2024
+                        showSaveStatus('Date must be between Jan 2024 and Dec 2026', 'error');
+                    }
+                    
+                    // Update related displays when date changes
+                    if (this.id.includes('details')) {
+                        updateAdvisorDetails();
+                    } else if (this.id.includes('labour')) {
+                        updateLabourPartsDisplay();
+                    } else if (this.id.includes('vap')) {
+                        updateVAPDisplay();
+                    } else if (this.id.includes('cpu')) {
+                        updateCPUDisplay();
+                    }
+                });
+            });
+        }
+
+        function setDatePreset(preset, tab = 'details') {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1; // JavaScript months are 0-indexed
+            
+            let fromDate, toDate;
+            
+            switch(preset) {
+                case 'currentMonth':
+                    fromDate = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+                    toDate = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+                    break;
+                case 'lastMonth':
+                    let lastMonth = currentMonth - 1;
+                    let lastMonthYear = currentYear;
+                    if (lastMonth === 0) {
+                        lastMonth = 12;
+                        lastMonthYear = currentYear - 1;
+                    }
+                    fromDate = `${lastMonthYear}-${String(lastMonth).padStart(2, '0')}`;
+                    toDate = `${lastMonthYear}-${String(lastMonth).padStart(2, '0')}`;
+                    break;
+                case 'quarter':
+                    const quarterStartMonth = Math.floor((currentMonth - 1) / 3) * 3 + 1;
+                    fromDate = `${currentYear}-${String(quarterStartMonth).padStart(2, '0')}`;
+                    toDate = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+                    break;
+                default:
+                    fromDate = '2024-03';
+                    toDate = '2024-03';
+            }
+            
+            // Set dates based on tab
+            if (tab === 'details') {
+                document.getElementById('detailsDateFrom').value = fromDate;
+                document.getElementById('detailsDateTo').value = toDate;
+                updateAdvisorDetails();
+            } else if (tab === 'labour') {
+                document.getElementById('labourDateFrom').value = fromDate;
+                document.getElementById('labourDateTo').value = toDate;
+                updateLabourPartsDisplay();
+            } else if (tab === 'vap') {
+                document.getElementById('vapDateFrom').value = fromDate;
+                document.getElementById('vapDateTo').value = toDate;
+                updateVAPDisplay();
+            } else if (tab === 'cpu') {
+                document.getElementById('cpuDateFrom').value = fromDate;
+                document.getElementById('cpuDateTo').value = toDate;
+                updateCPUDisplay();
+            }
+            
+            showSaveStatus('Date preset applied!');
+        }
+
+        function initializeTabs() {
+            switchTab('advisor-details');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.nav-tab[data-tab="${tabId}"]`).classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+
+        // DATA MANAGEMENT FUNCTIONS
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                showSaveStatus('Data saved successfully!', 'success');
+                return true;
+            } catch (error) {
+                showSaveStatus('Error saving data!', 'error');
+                console.error('Error saving data:', error);
+                return false;
+            }
+        }
+
+        function loadData() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    return JSON.parse(savedData);
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `advisor-performance-data-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showSaveStatus('Data exported successfully!', 'success');
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    appData = importedData;
+                    saveData();
+                    initializeDashboard();
+                    showSaveStatus('Data imported successfully!', 'success');
+                } catch (error) {
+                    showSaveStatus('Error importing file!', 'error');
+                    console.error('Error importing data:', error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function loadDefaultData() {
+            if (confirm('Load default data? This will replace your current data.')) {
+                appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveData();
+                initializeDashboard();
+                showSaveStatus('Default data loaded!', 'success');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('Clear all data? This action cannot be undone.')) {
+                appData = { march2024: { advisors: [], vapTargets: {}, cpuTargets: {} } };
+                saveData();
+                initializeDashboard();
+                showSaveStatus('All data cleared!', 'success');
+            }
+        }
+
+        function resetEmployeeData() {
+            if (confirm('Reset employee data to default? This will replace all employee data with default values.')) {
+                appData.march2024.advisors = JSON.parse(JSON.stringify(DEFAULT_DATA.march2024.advisors));
+                saveData();
+                initializeDashboard();
+                showSaveStatus('Employee data reset to default!', 'success');
+            }
+        }
+
+        function showSaveStatus(message, type = 'success') {
+            const statusEl = document.getElementById('saveStatus');
+            statusEl.textContent = message;
+            statusEl.style.backgroundColor = type === 'success' ? '#28a745' : '#dc3545';
+            statusEl.style.display = 'block';
+            
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 3000);
+        }
+
+        function autoSave() {
+            if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(() => saveData(), 2000);
+        }
+
+        // HELPER FUNCTIONS
+        function formatPKR(amount) {
+            return 'PKR ' + amount.toLocaleString('en-PK');
+        }
+
+        function generateAdvisorId() {
+            return 'adv' + (appData.march2024.advisors.length + 1) + '_' + Date.now();
+        }
+
+        // EMPLOYEE MANAGEMENT FUNCTIONS (Available in ALL tabs)
+        function updateEmployeeList() {
+            const container = document.getElementById('employeeList');
+            const advisors = appData.march2024.advisors;
+            
+            container.innerHTML = '';
+            
+            if (advisors.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 20px; color: #95a5a6;">No employees added yet. Click "Add New Employee" to get started.</div>';
+                return;
+            }
+            
+            advisors.forEach(advisor => {
+                const labourPercent = Math.round((advisor.labour.actual / advisor.labour.target) * 100);
+                const partsPercent = Math.round((advisor.parts.actual / advisor.parts.target) * 100);
+                const totalPercent = Math.round((labourPercent + partsPercent) / 2);
+                
+                const item = document.createElement('div');
+                item.className = 'employee-list-item';
+                item.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600; color: #1d3c45;">${advisor.name}</div>
+                        <div style="font-size: 0.85rem; color: #95a5a6;">
+                            Labour: ${labourPercent}% • Parts: ${partsPercent}% • Total: ${totalPercent}%
+                        </div>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="drilldown-btn" onclick="editAdvisorDetails('${advisor.id}')" title="Edit employee">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="drilldown-btn delete-btn" onclick="deleteAdvisor('${advisor.id}')" title="Delete employee" style="color: #dc3545;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function toggleAddEmployeeSection() {
+            const section = document.getElementById('addEmployeeSection');
+            if (section.style.display === 'none' || section.style.display === '') {
+                section.style.display = 'block';
+                // Scroll to the add employee section
+                section.scrollIntoView({ behavior: 'smooth' });
+                
+                // Clear the form
+                document.getElementById('newEmployeeName').value = '';
+                document.getElementById('newLabourTarget').value = '';
+                document.getElementById('newLabourActual').value = '';
+                document.getElementById('newPartsTarget').value = '';
+                document.getElementById('newPartsActual').value = '';
+                document.getElementById('newVapTargetMultiplier').value = '1.0';
+                document.getElementById('newCpuTargetMultiplier').value = '1.0';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function saveNewAdvisor() {
+            const name = document.getElementById('newEmployeeName').value.trim();
+            const labourTarget = parseInt(document.getElementById('newLabourTarget').value);
+            const labourActual = parseInt(document.getElementById('newLabourActual').value);
+            const partsTarget = parseInt(document.getElementById('newPartsTarget').value);
+            const partsActual = parseInt(document.getElementById('newPartsActual').value);
+            const vapMultiplier = parseFloat(document.getElementById('newVapTargetMultiplier').value) || 1.0;
+            const cpuMultiplier = parseFloat(document.getElementById('newCpuTargetMultiplier').value) || 1.0;
+            
+            if (!name) {
+                alert('Please enter employee name.');
+                return;
+            }
+            
+            if (isNaN(labourTarget) || labourTarget <= 0) {
+                alert('Please enter a valid positive labour target.');
+                return;
+            }
+            
+            if (isNaN(labourActual) || labourActual < 0) {
+                alert('Please enter a valid non-negative labour actual.');
+                return;
+            }
+            
+            if (isNaN(partsTarget) || partsTarget <= 0) {
+                alert('Please enter a valid positive parts target.');
+                return;
+            }
+            
+            if (isNaN(partsActual) || partsActual < 0) {
+                alert('Please enter a valid non-negative parts actual.');
+                return;
+            }
+            
+            if (isNaN(vapMultiplier) || vapMultiplier <= 0) {
+                alert('Please enter a valid VAP target multiplier.');
+                return;
+            }
+            
+            if (isNaN(cpuMultiplier) || cpuMultiplier <= 0) {
+                alert('Please enter a valid CPU target multiplier.');
+                return;
+            }
+            
+            // Calculate VAP and CPU targets based on averages and multiplier
+            const existingAdvisors = appData.march2024.advisors;
+            let vapExtWarrantyTarget = 40, vapPaintProtectionTarget = 35, vapAccessoriesTarget = 40, vapInsuranceTarget = 45;
+            let cpuGrTarget = 120, cpuPmTarget = 100, cpuFfsTarget = 30, cpuOtherTarget = 10;
+            
+            if (existingAdvisors.length > 0) {
+                // Calculate averages
+                vapExtWarrantyTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.vap.categories.extWarranty.target, 0) / existingAdvisors.length);
+                vapPaintProtectionTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.vap.categories.paintProtection.target, 0) / existingAdvisors.length);
+                vapAccessoriesTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.vap.categories.accessories.target, 0) / existingAdvisors.length);
+                vapInsuranceTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.vap.categories.insurance.target, 0) / existingAdvisors.length);
+                
+                cpuGrTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.cpu.categories.gr.target, 0) / existingAdvisors.length);
+                cpuPmTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.cpu.categories.pm.target, 0) / existingAdvisors.length);
+                cpuFfsTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.cpu.categories.ffs.target, 0) / existingAdvisors.length);
+                cpuOtherTarget = Math.round(existingAdvisors.reduce((sum, a) => sum + a.cpu.categories.other.target, 0) / existingAdvisors.length);
+            }
+            
+            // Apply multipliers
+            vapExtWarrantyTarget = Math.round(vapExtWarrantyTarget * vapMultiplier);
+            vapPaintProtectionTarget = Math.round(vapPaintProtectionTarget * vapMultiplier);
+            vapAccessoriesTarget = Math.round(vapAccessoriesTarget * vapMultiplier);
+            vapInsuranceTarget = Math.round(vapInsuranceTarget * vapMultiplier);
+            
+            cpuGrTarget = Math.round(cpuGrTarget * cpuMultiplier);
+            cpuPmTarget = Math.round(cpuPmTarget * cpuMultiplier);
+            cpuFfsTarget = Math.round(cpuFfsTarget * cpuMultiplier);
+            cpuOtherTarget = Math.round(cpuOtherTarget * cpuMultiplier);
+            
+            const newAdvisor = {
+                id: generateAdvisorId(),
+                name: name,
+                labour: { target: labourTarget, actual: labourActual },
+                parts: { target: partsTarget, actual: partsActual },
+                vap: {
+                    categories: {
+                        extWarranty: { target: vapExtWarrantyTarget, actual: Math.round(vapExtWarrantyTarget * 0.8) },
+                        paintProtection: { target: vapPaintProtectionTarget, actual: Math.round(vapPaintProtectionTarget * 0.8) },
+                        accessories: { target: vapAccessoriesTarget, actual: Math.round(vapAccessoriesTarget * 0.8) },
+                        insurance: { target: vapInsuranceTarget, actual: Math.round(vapInsuranceTarget * 0.8) }
+                    }
+                },
+                cpu: {
+                    categories: {
+                        gr: { target: cpuGrTarget, actual: Math.round(cpuGrTarget * 0.8) },
+                        pm: { target: cpuPmTarget, actual: Math.round(cpuPmTarget * 0.8) },
+                        ffs: { target: cpuFfsTarget, actual: Math.round(cpuFfsTarget * 0.8) },
+                        other: { target: cpuOtherTarget, actual: Math.round(cpuOtherTarget * 0.8) }
+                    }
+                },
+                rank: 2
+            };
+            
+            appData.march2024.advisors.push(newAdvisor);
+            recalculateRanks();
+            updateAllDisplays();
+            autoSave();
+            toggleAddEmployeeSection();
+            showSaveStatus(`${name} has been added!`);
+        }
+
+        function populateAdvisorDropdowns() {
+            const selectors = [
+                'detailsAdvisorSelect', 
+                'employeeSelect', 
+                'vapAdvisorSelect', 
+                'cpuAdvisorSelect'
+            ];
+            
+            selectors.forEach(selector => {
+                const select = document.getElementById(selector);
+                if (select) {
+                    select.innerHTML = '<option value="all">All Advisors</option>';
+                    
+                    appData.march2024.advisors.forEach(advisor => {
+                        const option = document.createElement('option');
+                        option.value = advisor.id;
+                        option.textContent = advisor.name;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        // ADVISOR DETAILS FUNCTIONS
+        function updateAdvisorDetails() {
+            const container = document.getElementById('advisorDetailsContainer');
+            const selectedAdvisor = document.getElementById('detailsAdvisorSelect').value;
+            const advisors = selectedAdvisor === 'all' 
+                ? appData.march2024.advisors 
+                : appData.march2024.advisors.filter(a => a.id === selectedAdvisor);
+            
+            container.innerHTML = '';
+            
+            if (advisors.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #95a5a6; grid-column: 1 / -1;">No advisor data available.</div>';
+                return;
+            }
+            
+            advisors.forEach((advisor, index) => {
+                // Calculate percentages
+                const labourPercent = Math.round((advisor.labour.actual / advisor.labour.target) * 100);
+                const partsPercent = Math.round((advisor.parts.actual / advisor.parts.target) * 100);
+                
+                // Calculate VAP totals
+                const vapTotal = Object.values(advisor.vap.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                const vapTarget = Object.values(advisor.vap.categories).reduce((sum, cat) => sum + cat.target, 0);
+                const vapPercent = Math.round((vapTotal / vapTarget) * 100);
+                
+                // Calculate CPU totals
+                const cpuTotal = Object.values(advisor.cpu.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                const cpuTarget = Object.values(advisor.cpu.categories).reduce((sum, cat) => sum + cat.target, 0);
+                const cpuPercent = Math.round((cpuTotal / cpuTarget) * 100);
+                
+                // Calculate overall percentage
+                const overallPercent = Math.round((labourPercent + partsPercent + vapPercent + cpuPercent) / 4);
+                
+                const card = document.createElement('div');
+                card.className = 'advisor-detail-card';
+                card.innerHTML = `
+                    <div class="advisor-detail-header">
+                        <span class="advisor-name">${advisor.name}</span>
+                        <span class="advisor-rank rank-badge rank-${advisor.rank}">Rank ${advisor.rank}</span>
+                    </div>
+                    
+                    <div class="advisor-performance-grid">
+                        <div class="performance-metric">
+                            <div class="metric-header">
+                                <span class="metric-label">Labour Achievement</span>
+                                <span class="metric-icon icon-labour">
+                                    <i class="fas fa-tools"></i>
+                                </span>
+                            </div>
+                            <div class="metric-numbers">
+                                <div>
+                                    <div class="metric-actual">${formatPKR(advisor.labour.actual)}</div>
+                                    <div class="metric-target">Target: ${formatPKR(advisor.labour.target)}</div>
+                                </div>
+                                <div class="metric-achievement">${labourPercent}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="performance-metric">
+                            <div class="metric-header">
+                                <span class="metric-label">Parts Achievement</span>
+                                <span class="metric-icon icon-parts">
+                                    <i class="fas fa-cog"></i>
+                                </span>
+                            </div>
+                            <div class="metric-numbers">
+                                <div>
+                                    <div class="metric-actual">${formatPKR(advisor.parts.actual)}</div>
+                                    <div class="metric-target">Target: ${formatPKR(advisor.parts.target)}</div>
+                                </div>
+                                <div class="metric-achievement">${partsPercent}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="performance-metric">
+                            <div class="metric-header">
+                                <span class="metric-label">VAP Sales</span>
+                                <span class="metric-icon icon-vap">
+                                    <i class="fas fa-chart-line"></i>
+                                </span>
+                            </div>
+                            <div class="metric-numbers">
+                                <div>
+                                    <div class="metric-actual"><span class="vap-unit">${vapTotal}</span> units</div>
+                                    <div class="metric-target">Target: ${vapTarget} units</div>
+                                </div>
+                                <div class="metric-achievement">${vapPercent}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="performance-metric">
+                            <div class="metric-header">
+                                <span class="metric-label">CPU Services</span>
+                                <span class="metric-icon icon-cpu">
+                                    <i class="fas fa-cogs"></i>
+                                </span>
+                            </div>
+                            <div class="metric-numbers">
+                                <div>
+                                    <div class="metric-actual"><span class="cpu-unit">${cpuTotal}</span> units</div>
+                                    <div class="metric-target">Target: ${cpuTarget} units</div>
+                                </div>
+                                <div class="metric-achievement">${cpuPercent}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: #1d3c45;">Overall Achievement</span>
+                            <span style="font-size: 1.5rem; font-weight: 700; color: ${overallPercent >= 100 ? '#28a745' : overallPercent >= 80 ? '#ffc107' : '#dc3545'}">
+                                ${overallPercent}%
+                            </span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            // Update category breakdowns
+            updateCategoryBreakdowns();
+        }
+
+        function updateCategoryBreakdowns() {
+            const advisors = appData.march2024.advisors;
+            
+            // Calculate totals
+            let labourTotal = 0, partsTotal = 0, vapTotal = 0, cpuTotal = 0;
+            let labourTargetTotal = 0, partsTargetTotal = 0, vapTargetTotal = 0, cpuTargetTotal = 0;
+            
+            advisors.forEach(advisor => {
+                labourTotal += advisor.labour.actual;
+                labourTargetTotal += advisor.labour.target;
+                partsTotal += advisor.parts.actual;
+                partsTargetTotal += advisor.parts.target;
+                vapTotal += Object.values(advisor.vap.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                vapTargetTotal += Object.values(advisor.vap.categories).reduce((sum, cat) => sum + cat.target, 0);
+                cpuTotal += Object.values(advisor.cpu.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                cpuTargetTotal += Object.values(advisor.cpu.categories).reduce((sum, cat) => sum + cat.target, 0);
+            });
+            
+            // Update total displays
+            document.getElementById('labourCategoryTotal').textContent = formatPKR(labourTotal);
+            document.getElementById('partsCategoryTotal').textContent = formatPKR(partsTotal);
+            document.getElementById('vapCategoryTotal').textContent = vapTotal + ' units';
+            document.getElementById('cpuCategoryTotal').textContent = cpuTotal + ' units';
+            
+            // Update breakdowns
+            updateBreakdown('labourBreakdown', advisors.map(a => ({
+                name: a.name,
+                value: a.labour.actual,
+                target: a.labour.target,
+                isCurrency: true
+            })), labourTotal);
+            
+            updateBreakdown('partsBreakdown', advisors.map(a => ({
+                name: a.name,
+                value: a.parts.actual,
+                target: a.parts.target,
+                isCurrency: true
+            })), partsTotal);
+            
+            updateBreakdown('vapBreakdown', advisors.map(a => ({
+                name: a.name,
+                value: Object.values(a.vap.categories).reduce((sum, cat) => sum + cat.actual, 0),
+                target: Object.values(a.vap.categories).reduce((sum, cat) => sum + cat.target, 0),
+                isCurrency: false
+            })), vapTotal);
+            
+            updateBreakdown('cpuBreakdown', advisors.map(a => ({
+                name: a.name,
+                value: Object.values(a.cpu.categories).reduce((sum, cat) => sum + cat.actual, 0),
+                target: Object.values(a.cpu.categories).reduce((sum, cat) => sum + cat.target, 0),
+                isCurrency: false
+            })), cpuTotal);
+        }
+
+        function updateBreakdown(elementId, data, total) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            
+            data.forEach(item => {
+                const percent = Math.round((item.value / item.target) * 100);
+                const contribution = Math.round((item.value / total) * 100);
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'breakdown-item';
+                itemDiv.innerHTML = `
+                    <span class="breakdown-name">${item.name}</span>
+                    <div style="text-align: right;">
+                        <div class="breakdown-value">
+                            ${item.isCurrency ? formatPKR(item.value) : item.value + ' units'}
+                        </div>
+                        <div class="breakdown-percent">
+                            ${percent}% achievement • ${contribution}% of total
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function applyDetailsFilters() {
+            updateAdvisorDetails();
+            showSaveStatus('Advisor details filtered!');
+        }
+
+        function resetDetailsFilters() {
+            document.getElementById('detailsDateFrom').value = '2024-03';
+            document.getElementById('detailsDateTo').value = '2024-03';
+            document.getElementById('detailsAdvisorSelect').value = 'all';
+            updateAdvisorDetails();
+            showSaveStatus('Filters reset!');
+        }
+
+        // FIXED: Labour & Parts Display with Proper First Slide Targets
+        function updateLabourPartsDisplay() {
+            const advisors = appData.march2024.advisors;
+            
+            if (advisors.length === 0) {
+                document.getElementById('totalLabour').textContent = '0';
+                document.getElementById('totalLabourTarget').textContent = '0';
+                document.getElementById('totalParts').textContent = '0';
+                document.getElementById('totalPartsTarget').textContent = '0';
+                document.getElementById('avgAchievement').textContent = '0%';
+                document.getElementById('bestPerformer').textContent = 'N/A';
+                document.getElementById('bestPerformerValue').textContent = '0%';
+                document.getElementById('lowestPerformer').textContent = 'N/A';
+                document.getElementById('lowestPerformerValue').textContent = '0%';
+                
+                // Fix: Clear charts when no data
+                if (labourChartInstance) labourChartInstance.destroy();
+                if (partsChartInstance) partsChartInstance.destroy();
+                return;
+            }
+            
+            // FIX: Initialize variables properly
+            let totalLabour = 0, totalLabourTarget = 0;
+            let totalParts = 0, totalPartsTarget = 0;
+            let totalPercentage = 0;
+            let bestAdvisor = null, worstAdvisor = null;
+            let bestPercentage = 0, worstPercentage = 100;
+            
+            advisors.forEach((adv, index) => {
+                // FIX: Ensure first advisor data is included
+                totalLabour += adv.labour.actual;
+                totalLabourTarget += adv.labour.target;
+                totalParts += adv.parts.actual;
+                totalPartsTarget += adv.parts.target;
+                
+                const labourPercent = Math.round((adv.labour.actual / adv.labour.target) * 100);
+                const partsPercent = Math.round((adv.parts.actual / adv.parts.target) * 100);
+                const totalPercent = Math.round((labourPercent + partsPercent) / 2);
+                
+                totalPercentage += totalPercent;
+                
+                if (totalPercent > bestPercentage) {
+                    bestPercentage = totalPercent;
+                    bestAdvisor = adv.name;
+                }
+                
+                if (totalPercent < worstPercentage) {
+                    worstPercentage = totalPercent;
+                    worstAdvisor = adv.name;
+                }
+            });
+            
+            // FIX: Update all summary displays
+            document.getElementById('totalLabour').textContent = totalLabour.toLocaleString('en-PK');
+            document.getElementById('totalLabourTarget').textContent = totalLabourTarget.toLocaleString('en-PK');
+            document.getElementById('totalParts').textContent = totalParts.toLocaleString('en-PK');
+            document.getElementById('totalPartsTarget').textContent = totalPartsTarget.toLocaleString('en-PK');
+            document.getElementById('avgAchievement').textContent = `${Math.round(totalPercentage / advisors.length)}%`;
+            document.getElementById('bestPerformer').textContent = bestAdvisor || 'N/A';
+            document.getElementById('bestPerformerValue').textContent = `${bestPercentage}%`;
+            document.getElementById('lowestPerformer').textContent = worstAdvisor || 'N/A';
+            document.getElementById('lowestPerformerValue').textContent = `${worstPercentage}%`;
+            
+            updateLabourPartsTable();
+            createLabourPartsCharts(); // FIX: Ensure charts are updated
+        }
+
+        function updateLabourPartsTable() {
+            const tableBody = document.getElementById('tableBody');
+            const advisors = appData.march2024.advisors;
+            
+            tableBody.innerHTML = '';
+            
+            advisors.forEach((adv, index) => {
+                const labourPercent = Math.round((adv.labour.actual / adv.labour.target) * 100);
+                const partsPercent = Math.round((adv.parts.actual / adv.parts.target) * 100);
+                const totalPercent = Math.round((labourPercent + partsPercent) / 2);
+                
+                const row = document.createElement('tr');
+                row.id = `row_${adv.id}`;
+                row.innerHTML = `
+                    <td>
+                        <span id="name_${adv.id}">${adv.name}</span>
+                        <button class="drilldown-btn" onclick="editAdvisorName('${adv.id}')" title="Edit name">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <span id="labourTarget_${adv.id}">${formatPKR(adv.labour.target)}</span>
+                        <button class="drilldown-btn" onclick="editAdvisorTarget('${adv.id}', 'labour', ${adv.labour.target})" title="Edit labour target">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <span id="labourActual_${adv.id}">${formatPKR(adv.labour.actual)}</span>
+                        <button class="drilldown-btn" onclick="editAdvisorActual('${adv.id}', 'labour', ${adv.labour.actual})" title="Edit labour actual">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <div>${labourPercent}%</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar labour-progress" style="width: ${Math.min(labourPercent, 100)}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <span id="partsTarget_${adv.id}">${formatPKR(adv.parts.target)}</span>
+                        <button class="drilldown-btn" onclick="editAdvisorTarget('${adv.id}', 'parts', ${adv.parts.target})" title="Edit parts target">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <span id="partsActual_${adv.id}">${formatPKR(adv.parts.actual)}</span>
+                        <button class="drilldown-btn" onclick="editAdvisorActual('${adv.id}', 'parts', ${adv.parts.actual})" title="Edit parts actual">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <div>${partsPercent}%</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar parts-progress" style="width: ${Math.min(partsPercent, 100)}%"></div>
+                        </div>
+                    </td>
+                    <td><strong>${totalPercent}%</strong></td>
+                    <td><span class="rank-badge rank-${adv.rank}">Rank ${adv.rank}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="drilldown-btn" onclick="showAdvisorDetails('${adv.id}')" title="View details">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="drilldown-btn" onclick="editAdvisorDetails('${adv.id}')" title="Edit employee">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="drilldown-btn delete-btn" onclick="deleteAdvisor('${adv.id}')" title="Delete advisor" style="color: #dc3545;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // FIXED: VAP Functions with Immediate Updates
+        function updateVAPDisplay() {
+            const advisors = appData.march2024.advisors;
+            const vapTargets = appData.march2024.vapTargets;
+            
+            // Calculate totals
+            let totalVapUnits = 0;
+            let extWarrantyTotal = 0, paintProtectionTotal = 0, accessoriesTotal = 0, insuranceTotal = 0;
+            
+            advisors.forEach(adv => {
+                totalVapUnits += Object.values(adv.vap.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                extWarrantyTotal += adv.vap.categories.extWarranty.actual;
+                paintProtectionTotal += adv.vap.categories.paintProtection.actual;
+                accessoriesTotal += adv.vap.categories.accessories.actual;
+                insuranceTotal += adv.vap.categories.insurance.actual;
+            });
+            
+            // Calculate overall target
+            const totalVapTarget = Object.values(vapTargets).reduce((sum, target) => sum + target, 0);
+            
+            // FIX: Update all VAP displays
+            document.getElementById('totalVapUnits').textContent = totalVapUnits;
+            document.getElementById('vapTargetDisplay').textContent = totalVapTarget;
+            
+            document.getElementById('extWarrantyUnits').textContent = extWarrantyTotal;
+            document.getElementById('paintProtectionUnits').textContent = paintProtectionTotal;
+            document.getElementById('accessoriesUnits').textContent = accessoriesTotal;
+            document.getElementById('insuranceUnits').textContent = insuranceTotal;
+            
+            // Update target displays
+            document.getElementById('extWarrantyTargetDisplay').textContent = vapTargets.extWarranty;
+            document.getElementById('paintProtectionTargetDisplay').textContent = vapTargets.paintProtection;
+            document.getElementById('accessoriesTargetDisplay').textContent = vapTargets.accessories;
+            document.getElementById('insuranceTargetDisplay').textContent = vapTargets.insurance;
+            
+            // Update target adjustment section
+            document.getElementById('extWarrantyTarget').textContent = vapTargets.extWarranty + ' units';
+            document.getElementById('paintProtectionTarget').textContent = vapTargets.paintProtection + ' units';
+            document.getElementById('accessoriesTarget').textContent = vapTargets.accessories + ' units';
+            document.getElementById('insuranceTarget').textContent = vapTargets.insurance + ' units';
+            
+            // Update VAP table
+            updateVAPTable();
+            
+            // FIX: Update VAP charts
+            createVAPCharts();
+        }
+
+        function updateVAPTable() {
+            const tableBody = document.getElementById('vapTableBody');
+            const advisors = appData.march2024.advisors;
+            const vapTargets = appData.march2024.vapTargets;
+            
+            tableBody.innerHTML = '';
+            
+            advisors.forEach(adv => {
+                const vap = adv.vap.categories;
+                const totalUnits = Object.values(vap).reduce((sum, cat) => sum + cat.actual, 0);
+                const totalTarget = Object.values(vap).reduce((sum, cat) => sum + cat.target, 0);
+                const achievementPercent = Math.round((totalUnits / totalTarget) * 100);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${adv.name}</td>
+                    <td>${vap.extWarranty.actual} <span class="breakdown-percent">(${Math.round((vap.extWarranty.actual / vapTargets.extWarranty) * 100)}%)</span></td>
+                    <td>${vap.paintProtection.actual} <span class="breakdown-percent">(${Math.round((vap.paintProtection.actual / vapTargets.paintProtection) * 100)}%)</span></td>
+                    <td>${vap.accessories.actual} <span class="breakdown-percent">(${Math.round((vap.accessories.actual / vapTargets.accessories) * 100)}%)</span></td>
+                    <td>${vap.insurance.actual} <span class="breakdown-percent">(${Math.round((vap.insurance.actual / vapTargets.insurance) * 100)}%)</span></td>
+                    <td><strong>${totalUnits}</strong></td>
+                    <td>
+                        <div>${achievementPercent}%</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar vap-progress" style="width: ${Math.min(achievementPercent, 100)}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="drilldown-btn" onclick="editAdvisorDetails('${adv.id}')" title="Edit employee">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="drilldown-btn delete-btn" onclick="deleteAdvisor('${adv.id}')" title="Delete advisor" style="color: #dc3545;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // FIXED: CPU Functions
+        function updateCPUDisplay() {
+            const advisors = appData.march2024.advisors;
+            const cpuTargets = appData.march2024.cpuTargets;
+            
+            // Calculate totals
+            let totalCpuUnits = 0;
+            let grTotal = 0, pmTotal = 0, ffsTotal = 0, otherTotal = 0;
+            
+            advisors.forEach(adv => {
+                totalCpuUnits += Object.values(adv.cpu.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                grTotal += adv.cpu.categories.gr.actual;
+                pmTotal += adv.cpu.categories.pm.actual;
+                ffsTotal += adv.cpu.categories.ffs.actual;
+                otherTotal += adv.cpu.categories.other.actual;
+            });
+            
+            // Calculate overall target
+            const totalCpuTarget = Object.values(cpuTargets).reduce((sum, target) => sum + target, 0);
+            
+            // FIX: Update all CPU displays
+            document.getElementById('totalCpuUnits').textContent = totalCpuUnits;
+            document.getElementById('cpuTargetDisplay').textContent = totalCpuTarget;
+            
+            document.getElementById('grUnits').textContent = grTotal;
+            document.getElementById('pmUnits').textContent = pmTotal;
+            document.getElementById('ffsUnits').textContent = ffsTotal;
+            document.getElementById('otherUnits').textContent = otherTotal;
+            
+            // Update target displays
+            document.getElementById('grTargetDisplay').textContent = cpuTargets.gr;
+            document.getElementById('pmTargetDisplay').textContent = cpuTargets.pm;
+            document.getElementById('ffsTargetDisplay').textContent = cpuTargets.ffs;
+            document.getElementById('otherTargetDisplay').textContent = cpuTargets.other;
+            
+            // Update target adjustment section
+            document.getElementById('grTarget').textContent = cpuTargets.gr + ' units';
+            document.getElementById('pmTarget').textContent = cpuTargets.pm + ' units';
+            document.getElementById('ffsTarget').textContent = cpuTargets.ffs + ' units';
+            document.getElementById('otherTarget').textContent = cpuTargets.other + ' units';
+            
+            // Update CPU table
+            updateCPUTable();
+            
+            // FIX: Update CPU charts
+            createCPUCharts();
+        }
+
+        function updateCPUTable() {
+            const tableBody = document.getElementById('cpuTableBody');
+            const advisors = appData.march2024.advisors;
+            const cpuTargets = appData.march2024.cpuTargets;
+            
+            tableBody.innerHTML = '';
+            
+            advisors.forEach(adv => {
+                const cpu = adv.cpu.categories;
+                const totalUnits = Object.values(cpu).reduce((sum, cat) => sum + cat.actual, 0);
+                const totalTarget = Object.values(cpu).reduce((sum, cat) => sum + cat.target, 0);
+                const achievementPercent = Math.round((totalUnits / totalTarget) * 100);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${adv.name}</td>
+                    <td>${cpu.gr.actual} <span class="breakdown-percent">(${Math.round((cpu.gr.actual / cpuTargets.gr) * 100)}%)</span></td>
+                    <td>${cpu.pm.actual} <span class="breakdown-percent">(${Math.round((cpu.pm.actual / cpuTargets.pm) * 100)}%)</span></td>
+                    <td>${cpu.ffs.actual} <span class="breakdown-percent">(${Math.round((cpu.ffs.actual / cpuTargets.ffs) * 100)}%)</span></td>
+                    <td>${cpu.other.actual} <span class="breakdown-percent">(${Math.round((cpu.other.actual / cpuTargets.other) * 100)}%)</span></td>
+                    <td><strong>${totalUnits}</strong></td>
+                    <td>
+                        <div>${achievementPercent}%</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar cpu-progress" style="width: ${Math.min(achievementPercent, 100)}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <button class="drilldown-btn" onclick="editAdvisorDetails('${adv.id}')" title="Edit employee">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="drilldown-btn delete-btn" onclick="deleteAdvisor('${adv.id}')" title="Delete advisor" style="color: #dc3545;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // FIXED: Chart Functions with Proper Data Loading
+        function createCharts() {
+            createLabourPartsCharts();
+            createVAPCharts();
+            createCPUCharts();
+        }
+
+        function createLabourPartsCharts() {
+            const advisors = appData.march2024.advisors;
+            
+            if (advisors.length === 0) {
+                // Create empty charts if no data
+                createEmptyChart('labourChart', 'Labour Achievement vs Target');
+                createEmptyChart('partsChart', 'Parts Achievement vs Target');
+                return;
+            }
+            
+            const advisorNames = advisors.map(adv => adv.name);
+            const labourActuals = advisors.map(adv => adv.labour.actual);
+            const labourTargets = advisors.map(adv => adv.labour.target);
+            const partsActuals = advisors.map(adv => adv.parts.actual);
+            const partsTargets = advisors.map(adv => adv.parts.target);
+            
+            // FIX: Ensure first advisor data is included in charts
+            // Labour Chart
+            const labourCtx = document.getElementById('labourChart').getContext('2d');
+            if (labourChartInstance) labourChartInstance.destroy();
+            
+            labourChartInstance = new Chart(labourCtx, {
+                type: 'bar',
+                data: {
+                    labels: advisorNames,
+                    datasets: [
+                        {
+                            label: 'Labour Achievement (PKR)',
+                            data: labourActuals,
+                            backgroundColor: 'rgba(30, 95, 116, 0.7)',
+                            borderColor: 'rgba(30, 95, 116, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Labour Target (PKR)',
+                            data: labourTargets,
+                            backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${formatPKR(context.raw)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: value => formatPKR(value) }
+                        }
+                    }
+                }
+            });
+            
+            // Parts Chart
+            const partsCtx = document.getElementById('partsChart').getContext('2d');
+            if (partsChartInstance) partsChartInstance.destroy();
+            
+            partsChartInstance = new Chart(partsCtx, {
+                type: 'bar',
+                data: {
+                    labels: advisorNames,
+                    datasets: [
+                        {
+                            label: 'Parts Achievement (PKR)',
+                            data: partsActuals,
+                            backgroundColor: 'rgba(139, 90, 159, 0.7)',
+                            borderColor: 'rgba(139, 90, 159, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Parts Target (PKR)',
+                            data: partsTargets,
+                            backgroundColor: 'rgba(220, 53, 69, 0.5)',
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${formatPKR(context.raw)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: value => formatPKR(value) }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createEmptyChart(canvasId, title) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['No Data'],
+                    datasets: [{
+                        label: title,
+                        data: [0],
+                        backgroundColor: 'rgba(200, 200, 200, 0.5)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            return chart;
+        }
+
+        function createVAPCharts() {
+            const advisors = appData.march2024.advisors;
+            const vapTargets = appData.march2024.vapTargets;
+            
+            if (advisors.length === 0) {
+                createEmptyChart('vapChart', 'VAP Units');
+                createEmptyChart('vapPieChart', 'VAP Distribution');
+                return;
+            }
+            
+            // Calculate category totals
+            const categories = ['Extended Warranty', 'Paint Protection', 'PPM (Prepaid Periodic Maintenance)', 'Insurance'];
+            const actuals = [
+                advisors.reduce((sum, adv) => sum + adv.vap.categories.extWarranty.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.vap.categories.paintProtection.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.vap.categories.accessories.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.vap.categories.insurance.actual, 0)
+            ];
+            
+            const targets = [
+                vapTargets.extWarranty,
+                vapTargets.paintProtection,
+                vapTargets.accessories,
+                vapTargets.insurance
+            ];
+            
+            // VAP Bar Chart
+            const vapCtx = document.getElementById('vapChart').getContext('2d');
+            if (vapChartInstance) vapChartInstance.destroy();
+            
+            vapChartInstance = new Chart(vapCtx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [
+                        {
+                            label: 'VAP Actual Units',
+                            data: actuals,
+                            backgroundColor: 'rgba(139, 90, 159, 0.7)',
+                            borderColor: 'rgba(139, 90, 159, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'VAP Target Units',
+                            data: targets,
+                            backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw} units`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: value => value + ' units' }
+                        }
+                    }
+                }
+            });
+            
+            // VAP Pie Chart
+            const vapPieCtx = document.getElementById('vapPieChart').getContext('2d');
+            if (vapPieChartInstance) vapPieChartInstance.destroy();
+            
+            const vapColors = ['#8b5a9f', '#a37fb0', '#ba95c1', '#d1aad2'];
+            
+            vapPieChartInstance = new Chart(vapPieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: actuals,
+                        backgroundColor: vapColors,
+                        borderColor: vapColors.map(color => color.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = actuals.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${context.label}: ${value} units (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createCPUCharts() {
+            const advisors = appData.march2024.advisors;
+            const cpuTargets = appData.march2024.cpuTargets;
+            
+            if (advisors.length === 0) {
+                createEmptyChart('cpuChart', 'CPU Units');
+                createEmptyChart('cpuPieChart', 'CPU Distribution');
+                return;
+            }
+            
+            // Calculate category totals
+            const categories = ['General Repair', 'Periodic Maintenance', 'First Free Service', 'Other Services'];
+            const actuals = [
+                advisors.reduce((sum, adv) => sum + adv.cpu.categories.gr.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.cpu.categories.pm.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.cpu.categories.ffs.actual, 0),
+                advisors.reduce((sum, adv) => sum + adv.cpu.categories.other.actual, 0)
+            ];
+            
+            const targets = [
+                cpuTargets.gr,
+                cpuTargets.pm,
+                cpuTargets.ffs,
+                cpuTargets.other
+            ];
+            
+            // CPU Bar Chart
+            const cpuCtx = document.getElementById('cpuChart').getContext('2d');
+            if (cpuChartInstance) cpuChartInstance.destroy();
+            
+            cpuChartInstance = new Chart(cpuCtx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [
+                        {
+                            label: 'Actual CPU Units',
+                            data: actuals,
+                            backgroundColor: 'rgba(255, 152, 0, 0.7)',
+                            borderColor: 'rgba(255, 152, 0, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'CPU Target Units',
+                            data: targets,
+                            backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                            borderColor: 'rgba(40, 167, 69, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw} units`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { callback: value => value + ' units' }
+                        }
+                    }
+                }
+            });
+            
+            // CPU Pie Chart
+            const cpuPieCtx = document.getElementById('cpuPieChart').getContext('2d');
+            if (cpuPieChartInstance) cpuPieChartInstance.destroy();
+            
+            const cpuColors = ['#ff9800', '#ffad33', '#ffc266', '#ffd699'];
+            
+            cpuPieChartInstance = new Chart(cpuPieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        data: actuals,
+                        backgroundColor: cpuColors,
+                        borderColor: cpuColors.map(color => color.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = actuals.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${context.label}: ${value} units (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // FIXED: Edit Functions
+        function editAdvisorDetails(advisorId) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            let form = '';
+            form += `<h4>Edit Employee Details for ${advisor.name}</h4>`;
+            form += '<div class="edit-modal-form">';
+            
+            // Labour Section
+            form += '<div style="grid-column: span 2; margin-bottom: 10px;"><h5 style="color: #1e5f74;">Labour Details</h5></div>';
+            form += `
+                <div class="form-group">
+                    <label for="editLabourTarget">Labour Target (PKR):</label>
+                    <input type="number" id="editLabourTarget" value="${advisor.labour.target}" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="editLabourActual">Labour Actual (PKR):</label>
+                    <input type="number" id="editLabourActual" value="${advisor.labour.actual}" min="0">
+                </div>
+            `;
+            
+            // Parts Section
+            form += '<div style="grid-column: span 2; margin-bottom: 10px; margin-top: 10px;"><h5 style="color: #8b5a9f;">Parts Details</h5></div>';
+            form += `
+                <div class="form-group">
+                    <label for="editPartsTarget">Parts Target (PKR):</label>
+                    <input type="number" id="editPartsTarget" value="${advisor.parts.target}" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="editPartsActual">Parts Actual (PKR):</label>
+                    <input type="number" id="editPartsActual" value="${advisor.parts.actual}" min="0">
+                </div>
+            `;
+            
+            // VAP Section
+            form += '<div style="grid-column: span 2; margin-bottom: 10px; margin-top: 10px;"><h5 style="color: #8b5a9f;">VAP Details (Units)</h5></div>';
+            
+            const vapCategories = [
+                { key: 'extWarranty', label: 'Extended Warranty' },
+                { key: 'paintProtection', label: 'Paint Protection' },
+                { key: 'accessories', label: 'PPM (Prepaid Periodic Maintenance)' },
+                { key: 'insurance', label: 'Insurance' }
+            ];
+            
+            vapCategories.forEach(cat => {
+                form += `
+                    <div class="form-group">
+                        <label for="editVap${cat.key}Target">${cat.label} Target:</label>
+                        <input type="number" id="editVap${cat.key}Target" value="${advisor.vap.categories[cat.key].target}" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="editVap${cat.key}Actual">${cat.label} Actual:</label>
+                        <input type="number" id="editVap${cat.key}Actual" value="${advisor.vap.categories[cat.key].actual}" min="0">
+                    </div>
+                `;
+            });
+            
+            // CPU Section
+            form += '<div style="grid-column: span 2; margin-bottom: 10px; margin-top: 10px;"><h5 style="color: #ff9800;">CPU Details (Units)</h5></div>';
+            
+            const cpuCategories = [
+                { key: 'gr', label: 'General Repair (GR)' },
+                { key: 'pm', label: 'Periodic Maintenance (PM)' },
+                { key: 'ffs', label: 'First Free Service (FFS)' },
+                { key: 'other', label: 'Other Services' }
+            ];
+            
+            cpuCategories.forEach(cat => {
+                form += `
+                    <div class="form-group">
+                        <label for="editCpu${cat.key}Target">${cat.label} Target:</label>
+                        <input type="number" id="editCpu${cat.key}Target" value="${advisor.cpu.categories[cat.key].target}" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="editCpu${cat.key}Actual">${cat.label} Actual:</label>
+                        <input type="number" id="editCpu${cat.key}Actual" value="${advisor.cpu.categories[cat.key].actual}" min="0">
+                    </div>
+                `;
+            });
+            
+            form += '</div>';
+            form += '<div class="action-buttons">';
+            form += '<button id="saveEmployeeChanges" class="save-btn"><i class="fas fa-save"></i> Save All Changes</button>';
+            form += '<button id="cancelEmployeeChanges" class="reset-btn"><i class="fas fa-times"></i> Cancel</button>';
+            form += '</div>';
+            
+            document.getElementById('modalEditTitle').textContent = `Edit Employee Details - ${advisor.name}`;
+            document.getElementById('editModalContent').innerHTML = form;
+            document.getElementById('employeeEditModal').style.display = 'flex';
+            
+            // Remove existing event listeners first
+            const saveBtn = document.getElementById('saveEmployeeChanges');
+            const cancelBtn = document.getElementById('cancelEmployeeChanges');
+            
+            // Clone and replace to remove old event listeners
+            const newSaveBtn = saveBtn.cloneNode(true);
+            const newCancelBtn = cancelBtn.cloneNode(true);
+            saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+            cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+            
+            // Add new event listeners with preventDefault
+            newSaveBtn.addEventListener('click', function(e) {
+                e.preventDefault(); // FIX: Prevent form submission/page reload
+                e.stopPropagation(); // FIX: Stop event bubbling
+                
+                // Save Labour & Parts
+                const labourTarget = parseInt(document.getElementById('editLabourTarget').value);
+                const labourActual = parseInt(document.getElementById('editLabourActual').value);
+                const partsTarget = parseInt(document.getElementById('editPartsTarget').value);
+                const partsActual = parseInt(document.getElementById('editPartsActual').value);
+                
+                if (!isNaN(labourTarget) && labourTarget >= 0) {
+                    advisor.labour.target = labourTarget;
+                }
+                
+                if (!isNaN(labourActual) && labourActual >= 0) {
+                    advisor.labour.actual = labourActual;
+                }
+                
+                if (!isNaN(partsTarget) && partsTarget >= 0) {
+                    advisor.parts.target = partsTarget;
+                }
+                
+                if (!isNaN(partsActual) && partsActual >= 0) {
+                    advisor.parts.actual = partsActual;
+                }
+                
+                // Save VAP
+                vapCategories.forEach(cat => {
+                    const target = parseInt(document.getElementById(`editVap${cat.key}Target`).value);
+                    const actual = parseInt(document.getElementById(`editVap${cat.key}Actual`).value);
+                    
+                    if (!isNaN(target) && target >= 0) {
+                        advisor.vap.categories[cat.key].target = target;
+                    }
+                    
+                    if (!isNaN(actual) && actual >= 0) {
+                        advisor.vap.categories[cat.key].actual = actual;
+                    }
+                });
+                
+                // Save CPU
+                cpuCategories.forEach(cat => {
+                    const target = parseInt(document.getElementById(`editCpu${cat.key}Target`).value);
+                    const actual = parseInt(document.getElementById(`editCpu${cat.key}Actual`).value);
+                    
+                    if (!isNaN(target) && target >= 0) {
+                        advisor.cpu.categories[cat.key].target = target;
+                    }
+                    
+                    if (!isNaN(actual) && actual >= 0) {
+                        advisor.cpu.categories[cat.key].actual = actual;
+                    }
+                });
+                
+                closeEditModal();
+                recalculateRanks();
+                updateAllDisplays();
+                autoSave();
+                showSaveStatus('Employee details updated!');
+            });
+            
+            newCancelBtn.addEventListener('click', function(e) {
+                e.preventDefault(); // FIX: Prevent default behavior
+                e.stopPropagation(); // FIX: Stop event bubbling
+                closeEditModal();
+            });
+        }
+
+        function editAdvisorName(advisorId) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            const newName = prompt("Enter new employee name:", advisor.name);
+            if (newName && newName.trim() !== '') {
+                advisor.name = newName.trim();
+                updateAllDisplays();
+                autoSave();
+                showSaveStatus("Employee name updated!");
+            }
+        }
+
+        function editAdvisorTarget(advisorId, type, currentValue) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            const newValue = prompt(`Enter new ${type} target for ${advisor.name}:`, currentValue);
+            
+            if (newValue && !isNaN(newValue) && newValue > 0) {
+                const numericValue = parseInt(newValue);
+                
+                if (type === 'labour') {
+                    advisor.labour.target = numericValue;
+                } else {
+                    advisor.parts.target = numericValue;
+                }
+                
+                recalculateRanks();
+                updateAllDisplays();
+                autoSave();
+                showSaveStatus(`${type.charAt(0).toUpperCase() + type.slice(1)} target updated!`);
+            }
+        }
+
+        function editAdvisorActual(advisorId, type, currentValue) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            const newValue = prompt(`Enter new ${type} actual for ${advisor.name}:`, currentValue);
+            
+            if (newValue && !isNaN(newValue) && newValue >= 0) {
+                const numericValue = parseInt(newValue);
+                
+                if (type === 'labour') {
+                    advisor.labour.actual = numericValue;
+                } else {
+                    advisor.parts.actual = numericValue;
+                }
+                
+                recalculateRanks();
+                updateAllDisplays();
+                autoSave();
+                showSaveStatus(`${type.charAt(0).toUpperCase() + type.slice(1)} actual updated!`);
+            }
+        }
+
+        // FIXED: VAP Target Edit with Immediate Updates
+        function editVapTarget(categoryId) {
+            const currentTarget = appData.march2024.vapTargets[categoryId];
+            const categoryName = categoryId.replace(/([A-Z])/g, ' $1').toUpperCase();
+            const newTarget = prompt(`Enter new target for ${categoryName} (units):`, currentTarget);
+            
+            if (newTarget && !isNaN(newTarget) && newTarget > 0) {
+                appData.march2024.vapTargets[categoryId] = parseInt(newTarget);
+                // FIX: Update all VAP displays immediately
+                updateVAPDisplay();
+                createVAPCharts();
+                autoSave();
+                showSaveStatus('VAP target updated!');
+            }
+        }
+
+        // FIXED: CPU Target Edit with Immediate Updates
+        function editCpuTarget(categoryId) {
+            const currentTarget = appData.march2024.cpuTargets[categoryId];
+            const categoryName = categoryId.toUpperCase();
+            const newTarget = prompt(`Enter new target for ${categoryName} (units):`, currentTarget);
+            
+            if (newTarget && !isNaN(newTarget) && newTarget > 0) {
+                appData.march2024.cpuTargets[categoryId] = parseInt(newTarget);
+                // FIX: Update all CPU displays immediately
+                updateCPUDisplay();
+                createCPUCharts();
+                autoSave();
+                showSaveStatus('CPU target updated!');
+            }
+        }
+
+        function deleteAdvisor(advisorId) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            if (confirm(`Are you sure you want to delete ${advisor.name}? This action cannot be undone.`)) {
+                appData.march2024.advisors = appData.march2024.advisors.filter(a => a.id !== advisorId);
+                recalculateRanks();
+                updateAllDisplays();
+                autoSave();
+                showSaveStatus(`${advisor.name} has been deleted!`);
+            }
+        }
+
+        function recalculateRanks() {
+            const advisors = appData.march2024.advisors;
+            
+            if (advisors.length === 0) return;
+            
+            advisors.forEach(adv => {
+                const labourPercent = (adv.labour.actual / adv.labour.target) * 100;
+                const partsPercent = (adv.parts.actual / adv.parts.target) * 100;
+                const vapTotal = Object.values(adv.vap.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                const vapTarget = Object.values(adv.vap.categories).reduce((sum, cat) => sum + cat.target, 0);
+                const vapPercent = (vapTotal / vapTarget) * 100;
+                const cpuTotal = Object.values(adv.cpu.categories).reduce((sum, cat) => sum + cat.actual, 0);
+                const cpuTarget = Object.values(adv.cpu.categories).reduce((sum, cat) => sum + cat.target, 0);
+                const cpuPercent = (cpuTotal / cpuTarget) * 100;
+                
+                adv.overallPercent = (labourPercent + partsPercent + vapPercent + cpuPercent) / 4;
+            });
+            
+            advisors.sort((a, b) => b.overallPercent - a.overallPercent);
+            
+            advisors.forEach((adv, index) => {
+                if (index < advisors.length * 0.4) {
+                    adv.rank = 1;
+                } else if (index < advisors.length * 0.8) {
+                    adv.rank = 2;
+                } else {
+                    adv.rank = 3;
+                }
+            });
+        }
+
+        function updateAllDisplays() {
+            updateEmployeeList();
+            populateAdvisorDropdowns();
+            updateAdvisorDetails();
+            updateLabourPartsDisplay();
+            updateVAPDisplay();
+            updateCPUDisplay();
+            createCharts();
+        }
+
+        function applyFilters() {
+            const selectedAdvisor = document.getElementById('employeeSelect').value;
+            const selectedView = document.getElementById('viewSelect').value;
+            const selectedRank = document.getElementById('rankSelect').value;
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                const advisorId = row.id.replace('row_', '');
+                const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+                const rank = advisor ? advisor.rank.toString() : '0';
+                
+                let shouldShow = true;
+                
+                if (selectedAdvisor !== 'all' && advisorId !== selectedAdvisor) {
+                    shouldShow = false;
+                }
+                
+                if (selectedRank !== 'all' && rank !== selectedRank) {
+                    shouldShow = false;
+                }
+                
+                const cells = row.cells;
+                if (selectedView === 'labour') {
+                    cells[4].style.display = 'none';
+                    cells[5].style.display = 'none';
+                    cells[6].style.display = 'none';
+                } else if (selectedView === 'parts') {
+                    cells[1].style.display = 'none';
+                    cells[2].style.display = 'none';
+                    cells[3].style.display = 'none';
+                } else {
+                    cells[1].style.display = '';
+                    cells[2].style.display = '';
+                    cells[3].style.display = '';
+                    cells[4].style.display = '';
+                    cells[5].style.display = '';
+                    cells[6].style.display = '';
+                }
+                
+                row.style.display = shouldShow ? '' : 'none';
+            });
+            
+            showSaveStatus('Filters applied!');
+        }
+
+        function resetFilters() {
+            document.getElementById('labourDateFrom').value = '2024-03';
+            document.getElementById('labourDateTo').value = '2024-03';
+            document.getElementById('employeeSelect').value = 'all';
+            document.getElementById('viewSelect').value = 'both';
+            document.getElementById('rankSelect').value = 'all';
+            
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach(row => {
+                row.style.display = '';
+                const cells = row.cells;
+                cells[1].style.display = '';
+                cells[2].style.display = '';
+                cells[3].style.display = '';
+                cells[4].style.display = '';
+                cells[5].style.display = '';
+                cells[6].style.display = '';
+            });
+            
+            document.getElementById('addEmployeeSection').style.display = 'none';
+            
+            showSaveStatus('Filters reset!');
+        }
+
+        function applyVapFilters() {
+            const selectedAdvisor = document.getElementById('vapAdvisorSelect').value;
+            const rows = document.querySelectorAll('#vapTableBody tr');
+            
+            rows.forEach(row => {
+                const advisorName = row.cells[0].textContent;
+                const advisor = appData.march2024.advisors.find(a => a.name === advisorName);
+                
+                let shouldShow = true;
+                
+                if (selectedAdvisor !== 'all' && advisor && advisor.id !== selectedAdvisor) {
+                    shouldShow = false;
+                }
+                
+                row.style.display = shouldShow ? '' : 'none';
+            });
+            
+            showSaveStatus('VAP filters applied!');
+        }
+
+        function resetVapFilters() {
+            document.getElementById('vapDateFrom').value = '2024-03';
+            document.getElementById('vapDateTo').value = '2024-03';
+            document.getElementById('vapAdvisorSelect').value = 'all';
+            
+            const rows = document.querySelectorAll('#vapTableBody tr');
+            rows.forEach(row => {
+                row.style.display = '';
+            });
+            
+            showSaveStatus('VAP filters reset!');
+        }
+
+        function applyCpuFilters() {
+            const selectedAdvisor = document.getElementById('cpuAdvisorSelect').value;
+            const rows = document.querySelectorAll('#cpuTableBody tr');
+            
+            rows.forEach(row => {
+                const advisorName = row.cells[0].textContent;
+                const advisor = appData.march2024.advisors.find(a => a.name === advisorName);
+                
+                let shouldShow = true;
+                
+                if (selectedAdvisor !== 'all' && advisor && advisor.id !== selectedAdvisor) {
+                    shouldShow = false;
+                }
+                
+                row.style.display = shouldShow ? '' : 'none';
+            });
+            
+            showSaveStatus('CPU filters applied!');
+        }
+
+        function resetCpuFilters() {
+            document.getElementById('cpuDateFrom').value = '2024-03';
+            document.getElementById('cpuDateTo').value = '2024-03';
+            document.getElementById('cpuAdvisorSelect').value = 'all';
+            
+            const rows = document.querySelectorAll('#cpuTableBody tr');
+            rows.forEach(row => {
+                row.style.display = '';
+            });
+            
+            showSaveStatus('CPU filters reset!');
+        }
+
+        function showAdvisorDetails(advisorId) {
+            const advisor = appData.march2024.advisors.find(a => a.id === advisorId);
+            if (!advisor) return;
+            
+            const labourPercent = Math.round((advisor.labour.actual / advisor.labour.target) * 100);
+            const partsPercent = Math.round((advisor.parts.actual / advisor.parts.target) * 100);
+            
+            document.getElementById('modalEditTitle').textContent = `${advisor.name} - Performance Details`;
+            
+            const modalContent = document.getElementById('editModalContent');
+            modalContent.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: #1d3c45; margin-bottom: 10px;">Performance Summary</h4>
+                    <p><strong>Overall Rank:</strong> <span class="rank-badge rank-${advisor.rank}">Rank ${advisor.rank}</span></p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <h4 style="color: #1e5f74; margin-bottom: 10px;">Labour Achievement (PKR)</h4>
+                        <p><strong>Target:</strong> ${formatPKR(advisor.labour.target)}</p>
+                        <p><strong>Actual:</strong> ${formatPKR(advisor.labour.actual)}</p>
+                        <p><strong>Achievement:</strong> ${labourPercent}%</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar labour-progress" style="width: ${Math.min(labourPercent, 100)}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #8b5a9f; margin-bottom: 10px;">Parts Achievement (PKR)</h4>
+                        <p><strong>Target:</strong> ${formatPKR(advisor.parts.target)}</p>
+                        <p><strong>Actual:</strong> ${formatPKR(advisor.parts.actual)}</p>
+                        <p><strong>Achievement:</strong> ${partsPercent}%</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar parts-progress" style="width: ${Math.min(partsPercent, 100)}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('employeeEditModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('employeeEditModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
